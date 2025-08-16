@@ -1,0 +1,220 @@
+{% extends "Layout/base.html" %}
+{% block title %}Sign Up – GreenPulse{% endblock %}
+{% block extra_css %}
+<style>
+    .signup-box {
+      background: rgba(15, 24, 19, 0.82);
+      padding: 48px 38px 38px 38px;
+      border-radius: 20px;
+      box-shadow: 0 2px 32px rgba(0,255,116,0.12), 0 1px 6px rgba(0,0,0,0.45);
+      width: 360px;
+      backdrop-filter: blur(7px);
+      border: 1.5px solid oklch(64% 0.2 131.684);
+    }
+    .brand {
+      text-align: center;
+      margin-bottom: 17px;
+    }
+    .brand-logo {
+      width: 56px;
+      height: 56px;
+      margin-bottom: 8px;
+      filter: drop-shadow(0 0 11px #32fa9b8a);
+    }
+    .brand-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #12ff96;
+      margin-bottom: 5px;
+      display: block;
+    }
+    .brand-desc {
+      font-size: .92rem;
+      color: #b6ffe1de;
+    }
+    .signup-box h2 {
+      text-align: center;
+      color: #52ffb2;
+      font-size: 1.25rem;
+      font-weight: 500;
+      margin-bottom: 24px;
+    }
+    .input-group {
+      position: relative;
+      margin-bottom: 21px;
+      width: 100%;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 13px 44px 13px 15px;
+      background: rgba(16,28,20, .98);
+      border: 1.5px solid #2fffbe52;
+      border-radius: 9px;
+      font-size: 1rem;
+      color: #f7fff9;
+      outline: none;
+      transition: border .3s, box-shadow .3s;
+      box-sizing: border-box;
+    }
+    .input-group input:focus {
+      border-color: #00ff88;
+      box-shadow: 0 0 10px #00ff8871;
+    }
+    .toggle-password {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      font-size: 1.09rem;
+      color: #3affa1;
+      transition: color .18s;
+      padding: 4px;
+    }
+    .toggle-password:hover {
+      color: #27e074;
+    }
+    button {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(90deg, #00ea93 30%, #35f797 100%);
+      color: #132111;
+      font-size: 17px;
+      font-weight: 600;
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      box-shadow: 0 3px 18px 0 #38fa9842;
+      transition: background 0.3s;
+      margin-bottom: 12px;
+    }
+    button:hover {
+      background: linear-gradient(90deg, #00cc6a 20%, #00ff99 100%);
+      box-shadow: 0 6px 20px 0 #3dfca868;
+    }
+    /* MSAL OAuth2 button with distinct styling */
+    .msal-button {
+      background: #005a9e;
+      color: white;
+      font-weight: 600;
+      box-shadow: 0 3px 12px 0 #0078d74a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 16px;
+    }
+    .msal-button:hover {
+      background: #0078d7;
+      box-shadow: 0 6px 22px 0 #0099ff5e;
+    }
+
+    .login-link {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 0.92rem;
+      color: #b6ffe1c7;
+    }
+    .login-link a {
+      color: #00ff88;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.25s ease;
+    }
+    .login-link a:hover {
+      color: #27e074;
+      text-decoration: underline;
+    }
+
+    @media (max-width: 480px) {
+      .signup-box {
+        width: 94vw;
+        padding: 28px 6vw;
+      }
+      .brand-logo {
+        width: 42px;
+        height: 42px;
+      }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="signup-box">
+    <div class="brand">
+      <!-- Minimal green SVG logo -->
+      <svg class="brand-logo" viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="29" stroke="#00ff88" stroke-width="4" opacity=".14"/>
+        <path d="M17 36C21 28 33 35 46 25" stroke="#00ff88" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <circle cx="32" cy="32" r="11" fill="#13e16d" opacity=".47"/>
+      </svg>
+      <span class="brand-name">GreenPulse</span>
+      <div class="brand-desc">Join us for premium eco-powered insights</div>
+    </div>
+    <h2>Create Your Account</h2>
+
+    <form id="signupForm" onsubmit="return false;">
+      
+      <div class="input-group">
+        <input type="email" id="email" placeholder="Email address" autocomplete="email" required>
+      </div>
+      <div class="input-group">
+        <input id="password" type="password" placeholder="Password" required>
+        <span class="toggle-password" id="eyeToggle" onclick="togglePassword()">
+          <i class="fa-solid fa-eye"></i>
+        </span>
+      </div>
+
+      <button type="submit" id="signupBtn">Sign Up</button>
+    </form>
+
+    <!-- MSAL OAuth2 Login Button -->
+    <button class="msal-button" id="msalLoginBtn" type="button">
+      <i class="fa-brands fa-microsoft"></i> Sign in with Microsoft
+    </button>
+
+    <div class="login-link">
+      Already have an account? <a href="/login">Login</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function togglePassword() {
+      const passwordField = document.getElementById('password');
+      const toggle = document.getElementById('eyeToggle').firstElementChild;
+      if (passwordField.type === 'password') {
+        passwordField.type = 'text';
+        toggle.classList.replace('fa-eye', 'fa-eye-slash');
+      } else {
+        passwordField.type = 'password';
+        toggle.classList.replace('fa-eye-slash', 'fa-eye');
+      }
+    }
+
+    document.getElementById("signupForm").addEventListener("submit", async function() {
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+
+        // Demo API: Just for illustration—replace "/api/demo_signup" with your real signup endpoint
+        try {
+          const resp = await fetch("/api/demo_signup", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ name, email, password })
+          });
+          const data = await resp.json();
+          alert("API response: " + (data.message || JSON.stringify(data)));
+        } catch (error) {
+          alert("An error occurred: " + error.message);
+        }
+    });
+
+    document.getElementById("msalLoginBtn").addEventListener("click", function() {
+      // Placeholder for MSAL OAuth2 login flow trigger
+      alert("MSAL Login button clicked. Implement OAuth2 flow here.");
+    });
+</script>
+{% endblock %}
